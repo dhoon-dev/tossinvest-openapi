@@ -221,13 +221,14 @@ pushes, pull requests, and `v*` tag pushes. Tag pushes also verify that the tag
 version matches `pyproject.toml`, `uv.lock`, `src/tossinvest/_version.py`, and
 `docs/conf.py`.
 
-Maintainers can publish a tagged release from `.github/workflows/release.yml`
-after tag validation passes. Run the `Release` workflow manually with an existing
-tag such as `v1.0.0`. The workflow checks out that tag, repeats the local quality
-gate, builds the package, archives the Sphinx HTML output, and creates a GitHub
-Release with the package and documentation artifacts attached. Published
-non-draft, non-prerelease runs also deploy the Sphinx HTML output to GitHub Pages
-as the latest documentation site.
+Pushing a `v*` tag also starts `.github/workflows/release.yml`. The release
+workflow checks out that tag, repeats the local quality gate, builds the package,
+archives the Sphinx HTML output, and creates a draft GitHub Release with the
+package and documentation artifacts attached. Maintainers can also run the
+`Release` workflow manually with an existing tag such as `v1.0.0` when they need
+to intentionally publish a non-draft or prerelease release. Published non-draft,
+non-prerelease manual runs deploy the Sphinx HTML output to GitHub Pages as the
+latest documentation site.
 
 Before running a published release for the first time, enable GitHub Pages in the
 repository settings and set **Build and deployment** > **Source** to **GitHub

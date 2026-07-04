@@ -88,10 +88,11 @@ The GitHub Actions workflow is `.github/workflows/ci.yml`.
 - Tag pushes validate that the `v`-prefixed tag version matches
   `pyproject.toml`, `uv.lock`, `src/tossinvest/_version.py`, and
   `docs/conf.py`.
-- `.github/workflows/release.yml` is manually dispatched by maintainers after a
-  tag passes validation. It checks out the tag, reruns the quality gate, builds
-  the package, archives Sphinx HTML docs, creates the GitHub Release, and deploys
-  non-draft, non-prerelease docs to GitHub Pages as the latest documentation.
+- `.github/workflows/release.yml` runs for `v*` tag pushes and manual
+  `workflow_dispatch` runs. Tag pushes check out the tag, rerun the quality
+  gate, build package and Sphinx HTML artifacts, and create a draft GitHub
+  Release. Manual non-draft, non-prerelease runs additionally deploy docs to
+  GitHub Pages as the latest documentation.
 - `live` depends on `quality` but is disabled in CI because it currently fails
   on GitHub-hosted runners. It is skipped for pushes, pull requests, and manual
   `workflow_dispatch` runs.
