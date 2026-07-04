@@ -201,3 +201,11 @@ Order Safety
 Examples in this repository do not submit live orders by default. The order
 example requires ``TOSSINVEST_ENABLE_LIVE_ORDER=true`` before it can submit a
 request.
+
+Order request models follow the official OpenAPI 1.1.5 shape. Provide exactly
+one of ``quantity`` or ``orderAmount``; amount-based orders are US market-order
+flows and must not include ``timeInForce``. Fractional ``quantity`` values are
+accepted only for US market sell orders and can include at most six decimal
+places; fractional buy orders should use ``orderAmount``. The official API
+currently documents ``status=CLOSED`` order-list requests as returning
+``400 closed-not-supported``.

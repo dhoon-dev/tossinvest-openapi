@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -12,6 +13,8 @@ type OrderListStatus = Literal["OPEN", "CLOSED"]
 type OrderSide = Literal["BUY", "SELL"]
 type OrderTimeInForce = Literal["DAY", "CLS"]
 type OrderType = Literal["LIMIT", "MARKET"]
+
+_KRX_SYMBOL_PATTERN = re.compile(r"^\d{6}$")
 
 
 class TossInvestModel(BaseModel):
@@ -309,8 +312,10 @@ class OrderCreateRequest(TossInvestRequestModel):
 
     Exactly one of ``quantity`` or ``order_amount`` must be provided. Limit
     orders require ``price``; market orders must not include ``price``.
-    Amount-based orders are constrained by the official API and are intended
-    for supported market-order flows only.
+    Amount-based orders are constrained by the official API to US market-order
+    flows and must not include ``time_in_force``.
+    Fractional ``quantity`` values are supported only for US market sell orders
+    and can include at most six decimal places.
 
     This model validates obvious SDK-side invariants before the HTTP request is
     sent, but it does not guarantee that the exchange, market session, buying
@@ -335,9 +340,15 @@ class OrderCreateRequest(TossInvestRequestModel):
         if has_quantity == has_amount:
             msg = "Exactly one of quantity or order_amount must be provided."
             raise ValueError(msg)
-        if self.order_amount is not None and self.order_type != "MARKET":
-            msg = "Amount-based orders require order_type='MARKET'."
-            raise ValueError(msg)
+        if self.quantity is not None:
+            self._validate_fractional_quantity()
+        if self.order_amount is not None:
+            if self.order_type != "MARKET":
+                msg = "Amount-based orders require order_type='MARKET'."
+                raise ValueError(msg)
+            if self.time_in_force is not None:
+                msg = "Amount-based orders must not include time_in_force."
+                raise ValueError(msg)
         if self.order_type == "LIMIT" and self.price is None:
             msg = "Limit orders require price."
             raise ValueError(msg)
@@ -346,19 +357,50 @@ class OrderCreateRequest(TossInvestRequestModel):
             raise ValueError(msg)
         return self
 
+    def _validate_fractional_quantity(self) -> None:
+        """Validate fractional quantity rules documented in OpenAPI 1.1.5."""
+        quantity = self.quantity
+        if quantity is None:
+            return
+        _whole, separator, fractional = quantity.partition(".")
+        if not separator:
+            return
+        if len(fractional) > 6:
+            msg = "Fractional quantity supports at most 6 decimal places."
+            raise ValueError(msg)
+        if (
+            self.side != "SELL"
+            or self.order_type != "MARKET"
+            or _KRX_SYMBOL_PATTERN.fullmatch(self.symbol)
+        ):
+            msg = "Fractional quantity is only supported for US market sell orders."
+            raise ValueError(msg)
+
 
 class OrderModifyRequest(TossInvestRequestModel):
     """Request body for modifying an existing order.
 
-    The official API validates market-specific rules such as whether quantity
-    or price changes are allowed for the target order. The SDK preserves the
-    official field names when serializing this model.
+    Limit modifications require ``price``; market modifications must not
+    include ``price``. The official API validates market-specific quantity
+    rules such as requiring it for Korean stocks and rejecting it for US stocks.
+    The SDK preserves the official field names when serializing this model.
     """
 
     order_type: OrderType = Field(alias="orderType")
     quantity: str | None = None
     price: str | None = None
     confirm_high_value_order: bool | None = Field(default=None, alias="confirmHighValueOrder")
+
+    @model_validator(mode="after")
+    def validate_price_for_order_type(self) -> Self:
+        """Validate SDK-side modification invariants before a request is sent."""
+        if self.order_type == "LIMIT" and self.price is None:
+            msg = "Limit modifications require price."
+            raise ValueError(msg)
+        if self.order_type == "MARKET" and self.price is not None:
+            msg = "Market modifications must not include price."
+            raise ValueError(msg)
+        return self
 
 
 class OrderResponse(TossInvestModel):

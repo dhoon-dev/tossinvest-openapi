@@ -45,6 +45,70 @@ def test_order_request_validates_quantity_or_amount() -> None:
         OrderCreateRequest(symbol="005930", side="BUY", orderType="MARKET")
 
 
+def test_amount_order_request_rejects_time_in_force() -> None:
+    with pytest.raises(ValueError, match="time_in_force"):
+        OrderCreateRequest(
+            symbol="AAPL",
+            side="BUY",
+            orderType="MARKET",
+            orderAmount="100.5",
+            timeInForce="DAY",
+        )
+
+
+def test_fractional_quantity_is_allowed_for_us_market_sell() -> None:
+    request = OrderCreateRequest(
+        symbol="AAPL",
+        side="SELL",
+        orderType="MARKET",
+        quantity="1.234567",
+    )
+
+    assert request.quantity == "1.234567"
+
+
+@pytest.mark.parametrize(
+    ("payload", "match"),
+    [
+        (
+            {"symbol": "AAPL", "side": "SELL", "orderType": "MARKET", "quantity": "1.2345678"},
+            "at most 6 decimal places",
+        ),
+        (
+            {"symbol": "AAPL", "side": "BUY", "orderType": "MARKET", "quantity": "0.5"},
+            "US market sell",
+        ),
+        (
+            {
+                "symbol": "AAPL",
+                "side": "SELL",
+                "orderType": "LIMIT",
+                "quantity": "0.5",
+                "price": "100.00",
+            },
+            "US market sell",
+        ),
+        (
+            {"symbol": "005930", "side": "SELL", "orderType": "MARKET", "quantity": "0.5"},
+            "US market sell",
+        ),
+    ],
+)
+def test_fractional_quantity_rejects_unsupported_order_conditions(
+    payload: dict[str, str], match: str
+) -> None:
+    with pytest.raises(ValueError, match=match):
+        OrderCreateRequest.model_validate(payload)
+
+
+def test_modify_order_request_validates_price_by_order_type() -> None:
+    with pytest.raises(ValueError, match="Limit modifications require price"):
+        OrderModifyRequest(orderType="LIMIT")
+
+    with pytest.raises(ValueError, match="Market modifications must not include price"):
+        OrderModifyRequest(orderType="MARKET", price="71000")
+
+
 def test_order_request_rejects_extra_fields() -> None:
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         OrderCreateRequest.model_validate(

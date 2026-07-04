@@ -137,7 +137,7 @@ def test_sync_openapi_version_methods_do_not_require_auth(httpx_mock: HTTPXMock)
     latest = client.get_latest_openapi_version()
 
     request = httpx_mock.get_request(method="GET")
-    assert supported == SUPPORTED_OPENAPI_VERSION == "1.1.1"
+    assert supported == SUPPORTED_OPENAPI_VERSION == "1.1.5"
     assert latest == "9.9.9"
     assert request is not None
     assert "authorization" not in request.headers

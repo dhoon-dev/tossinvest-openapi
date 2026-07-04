@@ -263,6 +263,13 @@ print(request.model_dump(by_alias=True, exclude_none=True))
 The included `examples/place_order_dry_run.py` exits before submitting unless
 `TOSSINVEST_ENABLE_LIVE_ORDER=true` is set.
 
+Order requests follow the official OpenAPI 1.1.5 shape. Provide exactly one of
+`quantity` or `orderAmount`; amount-based orders are US market-order flows and
+must not include `timeInForce`. Fractional `quantity` values are accepted only
+for US market sell orders and can include at most six decimal places; fractional
+buy orders should use `orderAmount`. The official API currently documents
+`status=CLOSED` order-list requests as returning `400 closed-not-supported`.
+
 ## Error Handling
 
 ```python

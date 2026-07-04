@@ -7,7 +7,7 @@ from typing import Final
 
 from .errors import TossInvestAPIError
 
-SUPPORTED_OPENAPI_VERSION: Final = "1.1.1"
+SUPPORTED_OPENAPI_VERSION: Final = "1.1.5"
 OPENAPI_DOCUMENT_PATH: Final = "/openapi-docs/latest/openapi.json"
 
 __all__ = ["OPENAPI_DOCUMENT_PATH", "SUPPORTED_OPENAPI_VERSION"]
