@@ -13,6 +13,8 @@ translation.
 
 ## Sources of Truth
 
+- Use `https://developers.tossinvest.com/llms.txt` as the official
+  documentation index for agents.
 - Follow the official TossInvest OpenAPI JSON and official developer
   documentation when modeling endpoints, headers, request bodies, and response
   schemas.
