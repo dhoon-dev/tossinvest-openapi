@@ -45,8 +45,8 @@ class OrdersResource:
 
         Requires ``X-Tossinvest-Account``. ``status`` must follow the official
         order-history grouping values such as ``"OPEN"`` or ``"CLOSED"``.
-        In the official OpenAPI 1.1.5 document, ``status="CLOSED"`` remains in
-        the enum but currently returns ``400 closed-not-supported``.
+        Closed orders support cursor pagination. Open orders ignore ``cursor``
+        and ``limit``. Date filters apply to the order creation date in KST.
         Rate limit group: ``ORDER_HISTORY``. On ``429``, respect
         ``Retry-After`` or ``X-RateLimit-Reset`` before retrying order history
         endpoints.
@@ -297,8 +297,8 @@ class AsyncOrdersResource:
 
         Requires ``X-Tossinvest-Account``. ``status`` must follow the official
         order-history grouping values such as ``"OPEN"`` or ``"CLOSED"``.
-        In the official OpenAPI 1.1.5 document, ``status="CLOSED"`` remains in
-        the enum but currently returns ``400 closed-not-supported``.
+        Closed orders support cursor pagination. Open orders ignore ``cursor``
+        and ``limit``. Date filters apply to the order creation date in KST.
         Rate limit group: ``ORDER_HISTORY``. On ``429``, respect
         ``Retry-After`` or ``X-RateLimit-Reset`` before retrying order history
         endpoints.

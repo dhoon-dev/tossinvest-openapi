@@ -19,10 +19,15 @@ from .config import (
 from .openapi import OPENAPI_DOCUMENT_PATH, SUPPORTED_OPENAPI_VERSION, _parse_openapi_version
 from .resources.accounts import AccountsResource
 from .resources.assets import AssetsResource
+from .resources.conditional_orders import ConditionalOrdersResource
 from .resources.market_data import MarketDataResource
+from .resources.market_indicators import MarketIndicatorsResource
 from .resources.market_info import MarketInfoResource
 from .resources.orders import OrdersResource
+from .resources.rankings import RankingsResource
+from .resources.sectors import SectorsResource
 from .resources.stocks import StocksResource
+from .resources.transactions import TransactionsResource
 
 
 class TossInvestClient:
@@ -32,7 +37,7 @@ class TossInvestClient:
     ``assets``, and ``orders``. It never reads environment variables and keeps
     OAuth access tokens in memory only.
 
-    Order, asset, and order-info methods require an account. Provide
+    Holdings, transactions, and order methods require an account. Provide
     ``account`` here as the default account or pass an account override to an
     account-scoped method.
     """
@@ -65,6 +70,11 @@ class TossInvestClient:
         self.market_info = MarketInfoResource(self._http)
         self.accounts = AccountsResource(self._http)
         self.assets = AssetsResource(self._http)
+        self.rankings = RankingsResource(self._http)
+        self.market_indicators = MarketIndicatorsResource(self._http)
+        self.sectors = SectorsResource(self._http)
+        self.transactions = TransactionsResource(self._http)
+        self.conditional_orders = ConditionalOrdersResource(self._http)
         self.orders = OrdersResource(self._http)
 
     @property

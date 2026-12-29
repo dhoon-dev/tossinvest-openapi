@@ -44,3 +44,18 @@ def test_get_stock_warnings_parses_response(httpx_mock: HTTPXMock) -> None:
 
     assert warnings[0].warning_type == "INVESTMENT_WARNING"
     assert warnings[0].exchange == "KRX"
+
+
+def test_etf_without_english_name(httpx_mock: HTTPXMock) -> None:
+    add_token_response(httpx_mock)
+    payload = stock_payload("069500")
+    payload["securityType"] = "ETF"
+    del payload["englishName"]
+    add_api_response(
+        httpx_mock,
+        method="GET",
+        url="https://openapi.tossinvest.com/api/v1/stocks?symbols=069500",
+        result=[payload],
+    )
+    with make_client() as client:
+        assert client.stocks.get_stock("069500").english_name is None

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Support TossInvest REST OpenAPI 1.2.32 in both clients, including stock listings,
+  trading trends, rankings, indicators, sectors, transactions, and conditional orders.
+- Support Korean opening auction orders and document closed-order pagination.
+- Accept stock records without an English name as shown in the ETF example.
+
 ## 1.0.1
 
 - Fixed MCP account lookup caching to avoid duplicate `list_accounts` calls

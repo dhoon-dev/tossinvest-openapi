@@ -59,3 +59,18 @@ Resources
 
 .. automodule:: tossinvest.resources.orders
    :members:
+
+.. automodule:: tossinvest.resources.market_indicators
+   :members:
+
+.. automodule:: tossinvest.resources.rankings
+   :members:
+
+.. automodule:: tossinvest.resources.sectors
+   :members:
+
+.. automodule:: tossinvest.resources.transactions
+   :members:
+
+.. automodule:: tossinvest.resources.conditional_orders
+   :members:

@@ -252,3 +252,47 @@ def test_get_commissions_parses_response(httpx_mock: HTTPXMock) -> None:
 
 def test_live_order_tests_are_disabled_by_default() -> None:
     assert os.getenv("TOSSINVEST_ENABLE_LIVE_ORDER") != "true"
+
+
+def test_korean_opening_auction() -> None:
+    order = OrderCreateRequest(
+        symbol="0101N0", side="BUY", orderType="MARKET", timeInForce="OPG", quantity="1"
+    )
+    assert order.model_dump(by_alias=True)["timeInForce"] == "OPG"
+
+    with pytest.raises(ValidationError, match="OPG"):
+        OrderCreateRequest(
+            symbol="AAPL", side="BUY", orderType="MARKET", timeInForce="OPG", quantity="1"
+        )
+    with pytest.raises(ValidationError, match="US market sell"):
+        OrderCreateRequest(symbol="0101N0", side="SELL", orderType="MARKET", quantity="0.1")
+
+
+def test_closed_orders_use_date_range_and_cursor(httpx_mock: HTTPXMock) -> None:
+    add_token_response(httpx_mock)
+    add_api_response(
+        httpx_mock,
+        method="GET",
+        url="https://openapi.tossinvest.com/api/v1/orders"
+        "?status=CLOSED&from=2026-09-01&to=2026-09-30&cursor=old&limit=1",
+        result={"orders": [], "nextCursor": "more", "hasNext": True},
+    )
+    with make_client(account=1) as client:
+        page = client.orders.list_orders(
+            status="CLOSED", from_date="2026-09-01", to_date="2026-09-30", cursor="old", limit=1
+        )
+    assert page.has_next
+    assert page.next_cursor == "more"
+
+
+def test_auction_and_amount_market_restrictions() -> None:
+    order = OrderCreateRequest(
+        symbol="AAPL", side="BUY", orderType="LIMIT", timeInForce="CLS", quantity="1", price="100"
+    )
+    assert order.time_in_force == "CLS"
+    with pytest.raises(ValidationError, match="US limit order"):
+        OrderCreateRequest(
+            symbol="AAPL", side="BUY", orderType="MARKET", timeInForce="CLS", quantity="1"
+        )
+    with pytest.raises(ValidationError, match="US stock"):
+        OrderCreateRequest(symbol="0101N0", side="BUY", orderType="MARKET", orderAmount="50")

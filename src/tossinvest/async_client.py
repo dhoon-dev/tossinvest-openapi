@@ -19,10 +19,15 @@ from .config import (
 from .openapi import OPENAPI_DOCUMENT_PATH, SUPPORTED_OPENAPI_VERSION, _parse_openapi_version
 from .resources.accounts import AsyncAccountsResource
 from .resources.assets import AsyncAssetsResource
+from .resources.conditional_orders import AsyncConditionalOrdersResource
 from .resources.market_data import AsyncMarketDataResource
+from .resources.market_indicators import AsyncMarketIndicatorsResource
 from .resources.market_info import AsyncMarketInfoResource
 from .resources.orders import AsyncOrdersResource
+from .resources.rankings import AsyncRankingsResource
+from .resources.sectors import AsyncSectorsResource
 from .resources.stocks import AsyncStocksResource
+from .resources.transactions import AsyncTransactionsResource
 
 
 class AsyncTossInvestClient:
@@ -32,7 +37,7 @@ class AsyncTossInvestClient:
     async resource groups. It never reads environment variables, and OAuth
     access tokens are cached in memory only.
 
-    Order, asset, and order-info methods require an account. Provide
+    Holdings, transactions, and order methods require an account. Provide
     ``account`` here as the default account or pass an account override to an
     account-scoped method.
     """
@@ -65,6 +70,11 @@ class AsyncTossInvestClient:
         self.market_info = AsyncMarketInfoResource(self._http)
         self.accounts = AsyncAccountsResource(self._http)
         self.assets = AsyncAssetsResource(self._http)
+        self.rankings = AsyncRankingsResource(self._http)
+        self.market_indicators = AsyncMarketIndicatorsResource(self._http)
+        self.sectors = AsyncSectorsResource(self._http)
+        self.transactions = AsyncTransactionsResource(self._http)
+        self.conditional_orders = AsyncConditionalOrdersResource(self._http)
         self.orders = AsyncOrdersResource(self._http)
 
     @property

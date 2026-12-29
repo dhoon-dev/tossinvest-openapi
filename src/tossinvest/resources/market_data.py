@@ -143,7 +143,7 @@ class MarketDataResource:
             interval: Candle interval supported by the API, such as ``"1m"``
                 or ``"1d"``.
             count: Optional number of candles to return.
-            before: Optional exclusive upper-bound timestamp for pagination.
+            before: Optional inclusive upper-bound timestamp for pagination.
             adjusted: Whether to request adjusted price data.
 
         Raises:
@@ -288,7 +288,7 @@ class AsyncMarketDataResource:
             interval: Candle interval supported by the API, such as ``"1m"``
                 or ``"1d"``.
             count: Optional number of candles to return.
-            before: Optional exclusive upper-bound timestamp for pagination.
+            before: Optional inclusive upper-bound timestamp for pagination.
             adjusted: Whether to request adjusted price data.
 
         Raises:

@@ -1,6 +1,7 @@
 # tossinvest-openapi
 
-Unofficial Python SDK for Toss Securities Open API.
+Unofficial Python SDK for Toss Securities Open API. Both clients support all 43 REST operations in
+[OpenAPI 1.2.32](https://openapi.tossinvest.com/openapi-docs/latest/openapi.json), including OAuth token issuance.
 
 This project is not affiliated with, endorsed by, or maintained by Toss Securities. Verify all behavior against the
 official API documentation before using this SDK in production.
@@ -95,8 +96,9 @@ with TossInvestClient(
     holdings = client.assets.get_holdings()
 ```
 
-Account, asset, and order-related operations require the official `X-Tossinvest-Account` header. Pass `account=...`
-when constructing the client or per method call.
+Use `client.accounts.list_accounts()` to discover an `accountSeq`. Holdings, transactions, and orders
+require this value in the `X-Tossinvest-Account` header. Pass `account=...` when constructing the
+client or per method call.
 
 ## Dry-Run Order Example
 
@@ -128,12 +130,14 @@ print(request.model_dump(by_alias=True, exclude_none=True))
 The included `examples/place_order_dry_run.py` exits before submitting unless
 `TOSSINVEST_ENABLE_LIVE_ORDER=true` is set.
 
-Order requests follow the official OpenAPI 1.1.5 shape. Provide exactly one of
-`quantity` or `orderAmount`; amount-based orders are US market-order flows and
-must not include `timeInForce`. Fractional `quantity` values are accepted only
-for US market sell orders and can include at most six decimal places; fractional
-buy orders should use `orderAmount`. The official API currently documents
-`status=CLOSED` order-list requests as returning `400 closed-not-supported`.
+Provide exactly one of `quantity` or `orderAmount`. Amount-based orders require a US market order
+without `timeInForce`. Fractional quantities are allowed only for US market sells, with up to six
+decimal places. Use `orderAmount` for fractional buys. Korean opening auction orders accept
+`timeInForce="OPG"` with `LIMIT` or `MARKET`. Use `client.orders.list_orders(status="CLOSED")` to
+retrieve paginated order history.
+
+Conditional orders can trigger real trades. Modifying one replaces its ID. Canceling a condition
+leaves any order it already triggered in place. See [usage](docs/usage.rst) for read-only examples.
 
 ## Error Handling
 
@@ -168,9 +172,14 @@ metadata is available on exception attributes such as `status_code`, `response_b
 - `client.market_data`
 - `client.stocks`
 - `client.market_info`
+- `client.market_indicators`
+- `client.rankings`
+- `client.sectors`
 - `client.accounts`
 - `client.assets`
+- `client.transactions`
 - `client.orders`
+- `client.conditional_orders`
 
 ## Updating the OpenAPI Spec
 

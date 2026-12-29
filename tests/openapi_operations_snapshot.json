@@ -41,9 +41,45 @@
     "required_query": ["symbols"],
     "account_required": false
   },
+  "listStocks": {
+    "method": "GET",
+    "path": "/api/v1/stocks/all",
+    "required_query": ["market"],
+    "account_required": false
+  },
   "getStockWarnings": {
     "method": "GET",
     "path": "/api/v1/stocks/{symbol}/warnings",
+    "required_query": [],
+    "account_required": false
+  },
+  "getStockInvestorTrading": {
+    "method": "GET",
+    "path": "/api/v1/stocks/{symbol}/investor-trading",
+    "required_query": [],
+    "account_required": false
+  },
+  "getStockProgramTrades": {
+    "method": "GET",
+    "path": "/api/v1/stocks/{symbol}/program-trades",
+    "required_query": [],
+    "account_required": false
+  },
+  "getStockShortSelling": {
+    "method": "GET",
+    "path": "/api/v1/stocks/{symbol}/short-selling",
+    "required_query": [],
+    "account_required": false
+  },
+  "getStockCreditTrades": {
+    "method": "GET",
+    "path": "/api/v1/stocks/{symbol}/credit-trades",
+    "required_query": [],
+    "account_required": false
+  },
+  "getStockSecuritiesLending": {
+    "method": "GET",
+    "path": "/api/v1/stocks/{symbol}/securities-lending",
     "required_query": [],
     "account_required": false
   },
@@ -65,6 +101,66 @@
     "required_query": [],
     "account_required": false
   },
+  "getRankings": {
+    "method": "GET",
+    "path": "/api/v1/rankings",
+    "required_query": ["type", "marketCountry", "duration"],
+    "account_required": false
+  },
+  "getInvestorTradingRankings": {
+    "method": "GET",
+    "path": "/api/v1/rankings/investor-trading",
+    "required_query": [],
+    "account_required": false
+  },
+  "getMarketIndicatorPrices": {
+    "method": "GET",
+    "path": "/api/v1/market-indicators/prices",
+    "required_query": ["symbols"],
+    "account_required": false
+  },
+  "getMarketIndicatorCandles": {
+    "method": "GET",
+    "path": "/api/v1/market-indicators/{symbol}/candles",
+    "required_query": ["interval"],
+    "account_required": false
+  },
+  "getMarketIndicatorInvestorTrading": {
+    "method": "GET",
+    "path": "/api/v1/market-indicators/{symbol}/investor-trading",
+    "required_query": ["interval"],
+    "account_required": false
+  },
+  "listSectors": {
+    "method": "GET",
+    "path": "/api/v1/sectors",
+    "required_query": [],
+    "account_required": false
+  },
+  "getSectorRankings": {
+    "method": "GET",
+    "path": "/api/v1/sectors/rankings",
+    "required_query": ["type", "marketCountry", "duration"],
+    "account_required": false
+  },
+  "getSector": {
+    "method": "GET",
+    "path": "/api/v1/sectors/{sectorId}",
+    "required_query": ["marketCountry"],
+    "account_required": false
+  },
+  "getSectorStocks": {
+    "method": "GET",
+    "path": "/api/v1/sectors/{sectorId}/stocks",
+    "required_query": ["marketCountry"],
+    "account_required": false
+  },
+  "getSectorEtfs": {
+    "method": "GET",
+    "path": "/api/v1/sectors/{sectorId}/etfs",
+    "required_query": ["marketCountry"],
+    "account_required": false
+  },
   "getAccounts": {
     "method": "GET",
     "path": "/api/v1/accounts",
@@ -74,6 +170,12 @@
   "getHoldings": {
     "method": "GET",
     "path": "/api/v1/holdings",
+    "required_query": [],
+    "account_required": true
+  },
+  "getTransactions": {
+    "method": "GET",
+    "path": "/api/v1/transactions",
     "required_query": [],
     "account_required": true
   },
@@ -104,6 +206,36 @@
   "cancelOrder": {
     "method": "POST",
     "path": "/api/v1/orders/{orderId}/cancel",
+    "required_query": [],
+    "account_required": true
+  },
+  "createConditionalOrder": {
+    "method": "POST",
+    "path": "/api/v1/conditional-orders",
+    "required_query": [],
+    "account_required": true
+  },
+  "getConditionalOrders": {
+    "method": "GET",
+    "path": "/api/v1/conditional-orders",
+    "required_query": ["status"],
+    "account_required": true
+  },
+  "getConditionalOrder": {
+    "method": "GET",
+    "path": "/api/v1/conditional-orders/{conditionalOrderId}",
+    "required_query": [],
+    "account_required": true
+  },
+  "cancelConditionalOrder": {
+    "method": "DELETE",
+    "path": "/api/v1/conditional-orders/{conditionalOrderId}",
+    "required_query": [],
+    "account_required": true
+  },
+  "modifyConditionalOrder": {
+    "method": "POST",
+    "path": "/api/v1/conditional-orders/{conditionalOrderId}/modify",
     "required_query": [],
     "account_required": true
   },
