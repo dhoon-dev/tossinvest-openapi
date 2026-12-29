@@ -12,7 +12,7 @@ sys.path.insert(0, str(SRC))
 project = "tossinvest-openapi"
 author = "TossInvest OpenAPI SDK Maintainers"
 copyright = "2026, TossInvest OpenAPI SDK Maintainers"
-release = "1.2.0"
+release = "1.3.0"
 
 extensions = [
     "sphinx.ext.autodoc",
