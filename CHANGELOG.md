@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
+
+- Require Python 3.13 or newer and test Python 3.13, 3.14, and 3.15 in CI.
+- Require patched versions of AnyIO and certifi for SDK installations.
+- Upgrade Sphinx, Docutils, and urllib3 for documentation builds.
+- Audit locked dependencies in CI and before building a release.
+
+## 1.3.0
 
 - Support TossInvest REST OpenAPI 1.2.32 in both clients, including stock listings,
   trading trends, rankings, indicators, sectors, transactions, and conditional orders.

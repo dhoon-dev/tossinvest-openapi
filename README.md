@@ -11,6 +11,9 @@ small, controlled requests and review every order payload before enabling live o
 
 ## Installation
 
+SDK 1.4.0 and later require Python 3.13 or newer. If you use Python 3.12,
+upgrade Python and recreate your virtual environment before updating the SDK.
+
 ```bash
 uv add tossinvest-openapi
 pip install tossinvest-openapi
@@ -194,13 +197,17 @@ The SDK implementation should follow the official OpenAPI JSON when documentatio
 
 ## Development
 
+Use a version of uv that provides `uv audit`. The audit checks the locked
+dependencies against the OSV database and requires network access.
+
 ```bash
-uv sync
-uv run ruff format .
-uv run ruff check .
-uv run ty check
-uv run pytest
-uv run --group docs sphinx-build -b html docs docs/_build/html
+uv audit --locked
+uv sync --locked --all-extras --group docs
+uv run --locked ruff format --check .
+uv run --locked ruff check .
+uv run --locked ty check
+uv run --locked pytest -m "not live"
+uv run --locked --group docs sphinx-build -W -b html docs docs/_build/html
 uv build
 ```
 
@@ -226,9 +233,9 @@ address. Live order tests must require the separate
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs formatting, linting,
 type checking, mocked unit tests, documentation builds, and package builds on
-pushes, pull requests, and `v*` tag pushes. Tag pushes also verify that the tag
-version matches `pyproject.toml`, `uv.lock`, `src/tossinvest/_version.py`, and
-`docs/conf.py`.
+Python 3.13, 3.14, and 3.15. CI audits the lockfile once per workflow run.
+Tag pushes also verify that the tag version matches `pyproject.toml`,
+`uv.lock`, `src/tossinvest/_version.py`, and `docs/conf.py`.
 
 Pushing a `v*` tag also starts `.github/workflows/release.yml`. The release
 workflow checks out that tag, repeats the local quality gate, builds the package,

@@ -1,7 +1,7 @@
 tossinvest-openapi
 ==================
 
-Unofficial Python SDK for Toss Securities Open API.
+Unofficial Python SDK for Toss Securities Open API. Requires Python 3.13 or newer.
 
 .. warning::
 

@@ -27,7 +27,7 @@ translation.
 
 ## Dependency and Tooling Rules
 
-- This project targets Python 3.12+.
+- This project targets Python 3.13+.
 - Use `uv` for project commands. Prefer locked commands in CI-like validation:
   `uv sync --locked --all-extras --group docs`.
 - Before changing behavior that depends on third-party packages, GitHub Actions,
@@ -47,6 +47,7 @@ Run the focused command for the change first. Before handing off broad changes,
 run the full local gate:
 
 ```bash
+uv audit --locked
 uv sync --locked --all-extras --group docs
 uv run --locked ruff format --check .
 uv run --locked ruff check .
@@ -84,14 +85,16 @@ comment.
 The GitHub Actions workflow is `.github/workflows/ci.yml`.
 
 - `quality` runs formatting, linting, type checking, non-live tests, Sphinx docs,
-  and package build on `main`, pull requests, manual runs, and `v*` tag pushes.
+  and package builds on Python 3.13, 3.14, and 3.15 for `main`, pull requests,
+  manual runs, and `v*` tag pushes. The Python 3.13 job audits the full lockfile.
 - Tag pushes validate that the `v`-prefixed tag version matches
   `pyproject.toml`, `uv.lock`, `src/tossinvest/_version.py`, and
   `docs/conf.py`.
 - `.github/workflows/release.yml` runs for `v*` tag pushes and manual
   `workflow_dispatch` runs. Tag pushes check out the tag, rerun the quality
-  gate, build package and Sphinx HTML artifacts, and create a draft GitHub
-  Release. Manual non-draft, non-prerelease runs additionally deploy docs to
+  gate including the audit on Python 3.13, build package and Sphinx HTML
+  artifacts, and create a draft GitHub Release. Manual non-draft,
+  non-prerelease runs additionally deploy docs to
   GitHub Pages as the latest documentation.
 - `live` depends on `quality` but is disabled in CI because it currently fails
   on GitHub-hosted runners. It is skipped for pushes, pull requests, and manual
